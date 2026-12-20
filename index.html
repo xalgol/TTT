@@ -32,7 +32,7 @@ bars.forEach((b,i)=>b.forEach(q=>pb[q].push(i)));
 const PRIO=[1,4,13,16,49,52,61,64,22,23,26,27,38,39,42,43,2,3,5,8,9,12,14,15,17,20,29,32,33,36,45,48,50,51,53,56,57,60,62,63,6,7,10,11,54,55,58,59,18,19,21,24,25,28,30,31,34,35,37,40,41,44,46,47];
 const lab=i=>{i--;return(4-(i/16|0))*100+(4-((i%16)/4|0))*10+i%4+1};
 
-let level=10,sz=innerHeight>619?34:innerHeight>555?28:22,hx=[],ho=[],pos,bs,xmax,omax,winner=0,info="",strat="",hint=false,mark=[];
+let level=10,sz=innerHeight>619?34:innerHeight>555?28:22,hx=[],ho=[],pos,bs,xmax,omax,winner=0,info="",strat="",warn="",warn2="",warn3="",hint=false,mark=[];
 
 function build(){pos=Array(65).fill(0);hx.forEach((x,i)=>{pos[x]=1;if(ho[i])pos[ho[i]]=10});
  bs=bars.map(b=>b.reduce((a,q)=>a+pos[q],0));xmax=omax=0;
@@ -42,14 +42,14 @@ function status(){let gx=0,go=0,last=-1;bs.forEach((s,i)=>{if(s<4){gx++;last=i}i
 
 function think(){
  const n=hx.length,F=q=>!pos[q],cnt=a=>bs.filter(v=>v===a).length,L=level;
- const play=(q,s)=>{ho[n-1]=q;strat=s+" → "+lab(q);return true};
+ const play=(q,s,ex="")=>{ho[n-1]=q;strat=s+" → "+lab(q)+ex;return true};
  const s1=()=>{if(n===1&&pos[49]===1)return play(1,"Strategie 1/"+L);
   const a=PRIO.slice(0,16).filter(F),b=PRIO.slice(16).filter(F),l=a.length?a:b;
   return l.length?play(l[Math.random()*l.length|0],"Strategie 1/"+L):false};
  const combo=(a,set)=>{for(const q of PRIO){if(!F(q))continue;
   for(let i=0;i<pb[q].length;i++){if(bs[pb[q][i]]!==a)continue;
    for(let j=0;j<pb[q].length;j++){if(j===i)continue;const sx=bs[pb[q][j]];
-    if(set.includes(sx))return play(q,`Strategie 3/${L} (${"o".repeat(a/10)}● ${"x".repeat(sx)})`)}}}return false};
+    if(set.includes(sx))return play(q,a?`Strategie 3/${L} (${"o".repeat(a/10)}● ${"x".repeat(sx)})`:`Strategie 3/${L} (${"x".repeat(sx)}●)`)}}}return false};
  const low=()=>{
   if(L>=3)for(const[a,s]of[[20,[2]],[10,[2]],[0,[2]],[10,[1,2]]])if(combo(a,s))return true;
   if(L>=2)for(const a of[20,10])for(const q of PRIO)if(F(q)&&pb[q].some(r=>bs[r]===a))return play(q,`Strategie 2/${L} (${"o".repeat(a/10)}●)`);
@@ -60,21 +60,21 @@ function think(){
  if(xmax===4){mark=bars[bs.indexOf(4)];winner=1;info=`BRAVO, du hast gewonnen in ${n} Zügen gegen Level ${L}! ☺`;return}
  if(omax===30){const b=bars[bs.indexOf(30)];ho[n-1]=b.find(F);mark=b;winner=2;strat="(ooo●) → "+lab(ho[n-1]);
   info=`Du hast leider verloren in ${n} Zügen gegen Level ${L}! ☹`;return}
- if(xmax===3&&!(L===1&&n>4))return play(bars[bs.indexOf(3)].find(F),"(xxx●)");
+ if(xmax===3&&!(L===1&&n>4)){warn="Schön! Haste dir gedacht?";return play(bars[bs.indexOf(3)].find(F),"(xxx●)")}
  const st=status();
  if(!st.gx&&!st.go){winner=3;info=`Das Spiel endet unentschieden in ${n} Zügen gegen Level ${L}!`;return}
  const x1=cnt(1),x2=cnt(2),o1=cnt(10),o2=cnt(20);
- const fork=(a,s)=>{for(const q of PRIO){if(!F(q))continue;if(pb[q].filter(r=>bs[r]===a).length>=2)return play(q,s)}return false};
+ const fork=(a,s,w)=>{for(const q of PRIO){if(!F(q))continue;if(pb[q].filter(r=>bs[r]===a).length>=2){warn=w;return play(q,s)}}return false};
  const tri=(a1,a2,s)=>{for(let b=0;b<76;b++){if(bs[b]!==a1)continue;const f=[];
   for(let i=3;i>=0;i--){const q=bars[b][i];if(F(q)&&pb[q].some(r=>bs[r]===a2))f.push(q)}
-  if(f.length>=3)return play(f[2],s)}return false};
+  if(f.length>=3)return play(f[2],s,` (${lab(f[0])}, ${lab(f[1])})`)}return false};
  const chain=(a1,a2,s)=>{for(const q of PRIO){if(!F(q)||pb[q].filter(b=>bs[b]===a1).length<2)continue;
-  let c=0,q1=0,c1=-1;
+  let c=0,q1=0,q2=0,c1=-1;
   for(let i=pb[q].length-1;i>=1;i--){const b=pb[q][i];if(bs[b]!==a1)continue;
    for(let j=3;j>=0;j--){const r=bars[b][j];if(r===q||pos[r])continue;
     for(let k=pb[r].length-1;k>=0;k--){const t=pb[r][k];
-     if(bs[t]===a2){if(!q1){q1=r;c1=t;c++;break}else if(t!==c1){c++;break}}}}}
-  if(c>1)return play(q,s)}return false};
+     if(bs[t]===a2){if(!q1){q1=r;c1=t;c++;break}else if(t!==c1){if(!q2)q2=r;c++;break}}}}}
+  if(c>1)return play(q,s,` (${lab(q1)}, ${lab(q2)})`)}return false};
  const s10=()=>{for(let bb=0;bb<76;bb++){if(bs[bb]!==10)continue;
   const cells=bars[bb],ch=[0,0,0,0];let q5=0,n1=0,n2=0;const fr=i=>!pos[cells[i]];
   for(let i=3;i>=0;i--){if(!fr(i))continue;
@@ -87,20 +87,36 @@ function think(){
    else if(n2===1&&n1===1){for(let i=3;i>=0;i--)if(fr(i)&&ch[i]===0){q5=cells[i];break}}
    else{const m=[];for(let i=3;i>=0;i--)if(fr(i)&&ch[i]===1)m.push(cells[i]);q5=m[2]||0}}
   if(q5)return play(q5,`Strategie 10/${L} (oo—o—o●—o—oo)`)}return false};
- const T=[[4,o2>=2,()=>fork(20,`Strategie 4/${L} (oo ● oo)`)],
-  [5,x2>=2,()=>fork(2,`Strategie 5/${L} (xx ● xx)`)],
-  [6,n>=5&&o2>=2&&o1>=1,()=>tri(10,20,`Strategie 6/${L} (oo—o●—oo)`)],
+ const T=[[4,o2>=2,()=>fork(20,`Strategie 4/${L} ✄ (oo ● oo)`,"Aufgepasst!")],
+  [5,x2>=2,()=>fork(2,`Strategie 5/${L} (xx ● xx)`,"Noch nicht gut genug!")],
+  [6,n>=5&&o2>=2&&o1>=1,()=>tri(10,20,`Strategie 6/${L} ✄✄ (oo—o●—oo)`)],
   [7,n>=5&&x2>=2&&x1>=1,()=>tri(1,2,`Strategie 7/${L} (xx—x●—xx)`)],
-  [8,n>=5&&o1>=2&&o2>=2,()=>chain(10,20,`Strategie 8/${L} (oo—o ● o—oo)`)],
+  [8,n>=5&&o1>=2&&o2>=2,()=>chain(10,20,`Strategie 8/${L} ✄✄ (oo—o ● o—oo)`)],
   [9,n>=5&&x1>=2&&x2>=2,()=>chain(1,2,`Strategie 9/${L} (xx—x ● x—xx)`)],
   [10,o2>=2&&o1>=1,s10]];
  for(const[lv,ok,f]of T)if(L>=lv&&ok&&f())return true;
  return low()}
 
-function mv(c){if(winner||pos[c])return;hint=false;hx.push(c);ho.push(0);info=strat="";mark=[];
- build();think();build();draw()}
-function back(){if(!hx.length)return;hx.pop();ho.pop();winner=0;info=strat="";mark=[];hint=false;build();draw()}
-function newGame(){hx=[];ho=[];winner=0;info=strat="";mark=[];hint=false;build();draw()}
+function hints(){
+ warn2=warn3="";const n=hx.length;if(winner||n<=2)return;
+ const F=q=>!pos[q],w2=[];
+ if(bs.includes(3))w2.push("Sehr gut!");
+ {const i=bs.indexOf(30);if(i>=0)w2.push(`Aufpassen! (${lab(bars[i].find(F))})`)}
+ for(let q=1;q<=64;q++)if(F(q)&&pb[q].filter(r=>bs[r]===20).length>=2){w2.push(`Sei auf der Hut! (${lab(q)})`);break}
+ warn2=w2.join(" / ");
+ for(let i=0;i<bars.length;i++)if(bs[i]===3){const q=bars[i].find(F);
+  if(warn&&level!==1)warn="Kann leider nur einmal sperren...";warn3="xxx● → "+lab(q);return}
+ if(n>3)for(const q of PRIO){if(!F(q))continue;
+  if(pb[q].filter(r=>bs[r]===2).length>=2){if(warn&&level>3)warn="Kann nur eine Gabel blockieren!";warn3="✂ "+lab(q);return}}
+ if(n>4)for(const q of PRIO){if(!F(q))continue;
+  for(const r of pb[q]){if(bs[r]!==1)continue;let q1=0,q2=0;
+   for(const p1 of bars[r]){if(p1===q||pos[p1])continue;
+    if(pb[p1].some(k=>bs[k]===2)){if(!q1)q1=p1;else{q2=p1;break}}}
+   if(q2){warn3=`✂✂ ${lab(q)} (${lab(q1)}, ${lab(q2)})`;return}}}}
+function mv(c){if(winner||pos[c])return;hint=false;hx.push(c);ho.push(0);info=strat=warn=warn2=warn3="";mark=[];
+ build();think();build();hints();draw()}
+function back(){if(!hx.length)return;hx.pop();ho.pop();winner=0;info=strat=warn=warn2=warn3="";mark=[];hint=false;build();draw()}
+function newGame(){hx=[];ho=[];winner=0;info=strat=warn=warn2=warn3="";mark=[];hint=false;build();draw()}
 function setLevel(v){level=v;draw()}
 function setSize(v){sz=v;draw()}
 function toggleHint(){hint=true;draw()}
@@ -142,8 +158,10 @@ function draw(){
  if(n>0){r+=`<p><button onclick="back()">zurück</button><button onclick="newGame()">neu</button>`+
   (!winner&&n>2&&!hint?`<button onclick="toggleHint()">freie Reihen?</button>`:"")+`</p>`;
   if(winner&&info)r+=`<p>${info}</p>`;
+  if(warn)r+=`<p>${warn}</p>`;
   if(strat)r+=`<p>${strat}</p>`;
-  if(w3&&!winner)r+=`<p>${w3}</p>`;
+  if(warn2)r+=`<p>${warn2}</p>`;
+  if(!winner&&(w3||warn3))r+=`<p>${w3||warn3}</p>`;
   if(n>0&&winner===0)r+=`<p><button onclick="setSize(sz===22?28:sz===28?34:22)">Zellengrösse ändern</button></p>`}
  document.getElementById("r").innerHTML=r}
 
