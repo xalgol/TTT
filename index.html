@@ -165,7 +165,9 @@ function draw(){
   <p>Dann folgt gleich dein erster Zug im Feld links (4 Ebenen, oben = Ebene 4).</p><p style="text-align:center"><b><i>Viel Erfolg!</i></b></p>`}
  else{
   const row=i=>`<td class="n">${i+1}.</td><td class="m">&emsp;${lab(hx[i])}&emsp;</td><td class="o">${ho[i]&&(i<n-1||winner!==1)?lab(ho[i]):""}</td>`;
-  r=`<table style="border-collapse:collapse"><tr><td></td><td class="m">${X(14)}</td><td class="m">${O(14)}</td>${n>16?`<td></td><td class="m">${X(14)}</td><td class="m">${O(14)}</td>`:""}</tr>`;
+  r=`<table style="border-collapse:collapse"><tr><td></td>
+  <td class="m">${X(14)}</td><td class="m">${O(14)}
+  </td>${n>16?`<td></td><td></td><td class="m">${X(14)}</td><td class="m">${O(14)}</td>`:""}</tr>`;
   for(let i=0;i<Math.min(n,16);i++)r+="<tr>"+row(i)+(n>16&&i+16<n?"<td>&emsp;</td>"+row(i+16):"")+"</tr>";
   r+="</table>"}
  if(n>0){r+=`<p><button onclick="back()">zurück</button><button onclick="newGame()">neu</button>`+
