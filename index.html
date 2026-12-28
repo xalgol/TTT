@@ -13,7 +13,7 @@ td.f{cursor:pointer}td.f:hover{filter:brightness(.9)}
 .y{background:#ff0}.k{outline:3px solid #000;outline-offset:-4px}
 #r{max-width:420px;font-size:15px}button{margin:2px}
 .red{color:red;font-weight:bold}.blue{color:blue;font-weight:bold}
-#lvbox{min-height:70px;margin:4px 0;padding:4px;border:1px solid #ccc;display:inline-block}#lvbox img{display:block;max-width:100%;zoom:.5}
+#lvbox{min-height:70px;margin:4px 0;padding:4px;border:1px solid #ccc;display:inline-block}#lvbox img{display:block;max-width:100%;zoom:.75}
 td.n{text-align:right;font-size:13px}td.m{text-align:center;font-size:14px}td.o{font-size:14px}
 </style>
 </head>
@@ -126,7 +126,7 @@ function back(){if(!hx.length)return;hx.pop();ho.pop();winner=0;info=strat=warn=
 function newGame(){hx=[];ho=[];winner=0;info=strat=warn=warn2=warn3="";mark=[];hint=false;build();draw()}
 function setLevel(v){level=v;showLv(v);hideLv();draw()}
 function setSize(v){sz=v;draw()}
-const LV={1:"images/level1.png",2:"images/level2.png",3:"images/level3.png",4:"images/level4.png",5:"images/level5.png",6:"images/level6.png",7:"images/level7.png",8:"images/level8.png",9:"images/level9.png",10:"images/level10.png"};
+const LV={1:"images/rule1.jpg",2:"images/rule2.jpg",3:"images/rule3.jpg",4:"images/rule4.jpg",5:"images/rule5.jpg",6:"images/rule6.jpg",7:"images/rule7.jpg",8:"images/rule8.jpg",9:"images/rule9.jpg",10:"images/rule10.jpg"};
 let lvImg=0,lvTimer=0;
 function showLv(v){clearTimeout(lvTimer);lvImg=v;const e=document.getElementById("lvimg");if(e){e.src=LV[v];e.parentNode.style.visibility="visible"}}
 function hideLv(){clearTimeout(lvTimer);lvTimer=setTimeout(()=>{lvImg=0;const e=document.getElementById("lvimg");if(e)e.parentNode.style.visibility="hidden"},3000)}
