@@ -104,6 +104,34 @@ function think(){
  for(const[lv,ok,f]of T)if(L>=lv&&ok&&f())return true;
  return low()}
 
+/* Level 11: Suche nach Ketten von Drohungen (Dreierreihen), die zum Sieg führen */
+function chainWin(a,depth){
+ const d=11-a,p=pos.slice(),s=bs.slice(),failed=new Map();let nodes=0;
+ const set=(q,v)=>{const diff=v-p[q];p[q]=v;for(const b of pb[q])s[b]+=diff};
+ const gaps=v=>{const t=new Set();for(let b=0;b<76;b++)if(s[b]===3*v)t.add(bars[b].find(q=>!p[q]));return[...t]};
+ const search=k=>{
+  const own=gaps(a);if(own.length)return own[0];
+  const opp=gaps(d);if(!k||opp.length>1||++nodes>20000)return 0;
+  const key=p.join("");if(failed.get(key)>=k)return 0;
+  const cand=opp.length?opp:PRIO.filter(q=>!p[q]&&pb[q].some(b=>s[b]===2*a));
+  for(const m of cand){set(m,a);
+   const t=gaps(a);let ok=t.length>1;
+   if(t.length===1){set(t[0],d);ok=search(k-1)>0;set(t[0],0)}
+   set(m,0);if(ok)return m}
+  failed.set(key,k);return 0};
+ return search(depth)}
+
+function level11(){
+ const n=hx.length;if(winner||n<3||xmax>=3)return;
+ const old=ho[n-1];
+ const use=(q,s)=>{ho[n-1]=q;strat=s+" → "+lab(q);warn=""};
+ const own=chainWin(10,12);
+ if(own){if(own!==old)use(own,"Strategie 11/11 (Angriffskette)");return}
+ const safe=q=>{ho[n-1]=q;build();const r=!chainWin(1,12);ho[n-1]=old;build();return r};
+ if(old&&safe(old))return;
+ const q=PRIO.find(c=>!pos[c]&&c!==old&&safe(c));
+ if(q)use(q,"Strategie 11/11 (Kette verhindert)")}
+
 function hints(){
  warn2=warn3="";const n=hx.length;if(winner||n<=2)return;
  const F=q=>!pos[q],w2=[];
@@ -121,14 +149,14 @@ function hints(){
     if(pb[p1].some(k=>bs[k]===2)){if(!q1)q1=p1;else{q2=p1;break}}}
    if(q2){warn3=`✂✂ ${lab(q)} (${lab(q1)}, ${lab(q2)})`;return}}}}
 function mv(c){if(winner||pos[c])return;hint=false;hx.push(c);ho.push(0);info=strat=warn=warn2=warn3="";mark=[];
- build();think();build();hints();draw()}
+ build();think();build();if(level===11)level11();build();hints();draw()}
 function back(){if(!hx.length)return;hx.pop();ho.pop();winner=0;info=strat=warn=warn2=warn3="";mark=[];hint=false;build();draw()}
 function newGame(){hx=[];ho=[];winner=0;info=strat=warn=warn2=warn3="";mark=[];hint=false;build();draw()}
 function setLevel(v){level=v;showLv(v);hideLv();draw()}
 function setSize(v){sz=v;draw()}
-const LV={1:"images/rule1.jpg",2:"images/rule2.jpg",3:"images/rule3.jpg",4:"images/rule4.jpg",5:"images/rule5.jpg",6:"images/rule6.jpg",7:"images/rule7.jpg",8:"images/rule8.jpg",9:"images/rule9.jpg",10:"images/rule10.jpg"};
+const LV={1:"images/rule1.jpg",2:"images/rule2.jpg",3:"images/rule3.jpg",4:"images/rule4.jpg",5:"images/rule5.jpg",6:"images/rule6.jpg",7:"images/rule7.jpg",8:"images/rule8.jpg",9:"images/rule9.jpg",10:"images/rule10.jpg",11:"images/rule11.jpg"};
 let lvImg=0,lvTimer=0;
-function showLv(v){clearTimeout(lvTimer);lvImg=v;const e=document.getElementById("lvimg");if(e){e.src=LV[v];e.parentNode.style.visibility="visible"}}
+function showLv(v){clearTimeout(lvTimer);if(!LV[v]){hideLv();return}lvImg=v;const e=document.getElementById("lvimg");if(e){e.src=LV[v];e.parentNode.style.visibility="visible"}}
 function hideLv(){clearTimeout(lvTimer);lvTimer=setTimeout(()=>{lvImg=0;const e=document.getElementById("lvimg");if(e)e.parentNode.style.visibility="hidden"},3000)}
 function hilfe(){window.open("images/logik.html","_blank")}
 document.addEventListener("keydown",e=>{if(e.key==="F1"){e.preventDefault();hilfe()}});
@@ -161,8 +189,8 @@ function draw(){
   <p>Ziel ist es, im 4×4×4-Würfel als Erster <i>4 Steine in einer Reihe</i> zu setzen: horizontal, vertikal oder diagonal, auch durch die Ebenen hindurch. Dein Gegner ist der Computer; ihr setzt abwechselnd einen Stein. Gesetzte Steine bleiben liegen, aber du kannst Züge zurücknehmen.</p>
   <p>Du spielst mit <span class="red">X</span> und beginnst. Der Computer spielt mit <span class="blue">O</span>. Oren Patashnik hat 1980 bewiesen, dass der Erste mit optimalem Spiel immer gewinnen kann, auch gegen den höchsten Level.</p>
   <p>Zellengrösse: ${[["S",22],["M",28],["L",34]].map(([t,v])=>`<button onclick="setSize(${v})"${sz===v?" disabled":""}>${t}</button>`).join("")}</p>
-  <p>Level (Stärke des Programms), aktuell = ${level}:<br>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<span style="display:inline-block" onmouseenter="showLv(${v})" onmouseleave="hideLv()"><button onclick="setLevel(${v})"${level===v?' disabled style="pointer-events:none"':""}>${v}</button></span>`).join("")}</p>
-  <div id="lvbox" style="visibility:${lvImg?"visible":"hidden"}"><img id="lvimg" alt="Level" src="${LV[lvImg||level]}"></div>
+  <p>Level (Stärke des Programms), aktuell = ${level}:<br>${[1,2,3,4,5,6,7,8,9,10,11].map(v=>`<span style="display:inline-block" onmouseenter="showLv(${v})" onmouseleave="hideLv()"><button onclick="setLevel(${v})"${level===v?' disabled style="pointer-events:none"':""}>${v}</button></span>`).join("")}</p>
+  <div id="lvbox" style="visibility:${lvImg?"visible":"hidden"}"><img id="lvimg" alt="Level" src="${LV[lvImg||level]||LV[10]}"></div>
   <p><button onclick="hilfe()">Logik (F1)</button> 
   <button onclick="location.href='https://xalgol.github.io/Games'" title="Weitere Spiele">weitere Spiele</button></p>
   <p>Dann folgt gleich dein erster Zug im Feld links (4 Ebenen, oben = Ebene 4).</p>
