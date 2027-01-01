@@ -164,8 +164,9 @@ function draw(){
   <p>Level (Stärke des Programms), aktuell = ${level}:<br>${[1,2,3,4,5,6,7,8,9,10].map(v=>`<span style="display:inline-block" onmouseenter="showLv(${v})" onmouseleave="hideLv()"><button onclick="setLevel(${v})"${level===v?' disabled style="pointer-events:none"':""}>${v}</button></span>`).join("")}</p>
   <div id="lvbox" style="visibility:${lvImg?"visible":"hidden"}"><img id="lvimg" alt="Level" src="${LV[lvImg||level]}"></div>
   <p><button onclick="hilfe()">Logik (F1)</button> 
-  <button style="text-align:left; font-size:100%; margin-top:1em; color:#0000ff;"><a href="https://xalgol.github.io/Games" title="Weitere Spiele">weitere Spiele</a></button><p>
-  <p>Dann folgt gleich dein erster Zug im Feld links (4 Ebenen, oben = Ebene 4).</p><p style="text-align:center"><b><i>Viel Erfolg!</i></b></p>`}
+  <button onclick="location.href='https://xalgol.github.io/Games'" title="Weitere Spiele">weitere Spiele</button></p>
+  <p>Dann folgt gleich dein erster Zug im Feld links (4 Ebenen, oben = Ebene 4).</p>
+  <p style="text-align:center"><b><i>Viel Erfolg!</i></b></p>`}
  else{
   const row=i=>`<td class="n">${i+1}.</td><td class="m">&emsp;${lab(hx[i])}&emsp;</td><td class="o">${ho[i]&&(i<n-1||winner!==1)?lab(ho[i]):""}</td>`;
   r=`<table style="border-collapse:collapse"><tr><td></td>
